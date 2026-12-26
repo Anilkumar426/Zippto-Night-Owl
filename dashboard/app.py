@@ -463,18 +463,32 @@ def style_fig(fig: go.Figure, height: int = CHART_HEIGHT, title: str | None = No
 # ---------------------------------------------------------------------------
 # Read-Only Data Loading Layer (Preserved SQL & Cost Logic)
 # ---------------------------------------------------------------------------
+def _db_missing_message() -> str:
+    """Return an explicit error message identifying the expected SQLite file."""
+    return (
+        f"Expected SQLite database not found at '{DB_PATH}' "
+        "(expected 'data/processed/zippto_analytics.db' relative to project root). "
+        "Run `python -m src.data_cleaning` and `python -m src.sql_analysis` to generate it."
+    )
+
+
+def _require_db_file() -> Path:
+    """Verify the SQLite database file exists before reading metadata or querying."""
+    if not DB_PATH.is_file():
+        raise FileNotFoundError(_db_missing_message())
+    return DB_PATH
+
+
 def _connect_ro() -> sqlite3.Connection:
-    if not DB_PATH.exists():
-        raise FileNotFoundError(
-            f"SQLite database not found at {DB_PATH}. Run `python -m src.sql_analysis` first."
-        )
-    return sqlite3.connect(f"file:{DB_PATH.as_posix()}?mode=ro", uri=True)
+    db_file = _require_db_file()
+    return sqlite3.connect(f"file:{db_file.as_posix()}?mode=ro", uri=True)
 
 
 @st.cache_data(show_spinner="Loading verified SQLite database…")
 def load_data() -> dict[str, Any]:
     """Load verified tables strictly read-only from zippto_analytics.db."""
-    db_updated = datetime.fromtimestamp(DB_PATH.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+    db_file = _require_db_file()
+    db_updated = datetime.fromtimestamp(db_file.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
 
     with _connect_ro() as conn:
         params = pd.read_sql_query("SELECT * FROM cost_parameters WHERE id = 1;", conn).iloc[0]
@@ -1493,6 +1507,10 @@ def _reset_filters(all_cities: list[str], max_week: int) -> None:
 
 
 def main() -> None:
+    if not DB_PATH.is_file():
+        st.error(_db_missing_message())
+        st.stop()
+
     data = load_data()
     orders_all: pd.DataFrame = data["orders"]
     users_all: pd.DataFrame = data["users"]

@@ -27,9 +27,10 @@ env/
 *.sqlite
 *.sqlite3
 
-# Generated/processed data artifacts (keep folder via .gitkeep)
+# Generated/processed data artifacts (keep folder via .gitkeep; include verified DB for dashboard deployment)
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/zippto_analytics.db
 
 # Uncomment the next two lines if raw hackathon data should NOT be committed to Git
 # data/raw/*
