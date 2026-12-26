@@ -1,0 +1,28 @@
+# Core data manipulation
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Database & SQL support
+SQLAlchemy>=2.0.0
+# Optional PostgreSQL driver (uncomment if using PostgreSQL instead of SQLite):
+# psycopg2-binary>=2.9.9
+
+# Statistics & experimentation
+scipy>=1.13.0
+statsmodels>=0.14.0
+
+# Visualization & dashboard
+plotly>=5.22.0
+streamlit>=1.36.0
+
+# Optional file-format support (Excel / Parquet)
+openpyxl>=3.1.0
+pyarrow>=16.0.0
+
+# Notebooks & configuration
+jupyter>=1.0.0
+ipykernel>=6.29.0
+python-dotenv>=1.0.0
+
+# Testing
+pytest>=8.2.0
